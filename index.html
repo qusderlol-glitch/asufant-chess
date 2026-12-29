@@ -949,11 +949,196 @@ body.network #netHome b{font-size:20px}
 @media(max-width:360px){#netLobby>.netUser:first-child #netEdit{grid-row:3;grid-column:1/4}#netLobby>.netUser:first-child span{grid-column:2/4}}
 
 </style>
+<style>#seal,#dawnMore,#dawnLand,#dawnBanner,.ronin .brand>svg,.ronin #shell #sample,.ronin #shell #troll,.ronin #shell #netEntry,.ronin .tools button:after,.ronin .netTip{display:none!important}
+#openDawn,.moreRows button{padding:10px 12px;width:100%;margin-bottom:10px;background:#ffffff0b}
+#dawnList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:3px}
+#dawnList button{background:#ffffff0c;display:grid;grid-template-columns:minmax(0,1fr) 30px;overflow:hidden;padding-bottom:10px;gap:7px;outline-offset:2px}
+#dawnList button:hover{background:#ffffff1a}
+#dawnList button[aria-pressed=true]{outline:2px solid var(--gold)}
+#dawnList button>svg,#dawnList span{grid-column:span 2;width:100%;aspect-ratio:2.55;display:grid;place-items:center}
+#dawnList span{background:linear-gradient(135deg,#668f81,#2e524e)}
+#dawnList b{padding-left:10px;text-align:left;font-size:14px}
+#dawnList i{height:13px;width:13px;box-shadow:-10px 0 currentColor;border-radius:4px}
+#skyChoose .icon{flex-shrink:0}
+body.ronin{
+ --rail:clamp(44px,6.6svh,68px);--aside:clamp(348px,29vw,425px);--gap:clamp(20px,2.4vw,46px);
+ --head:clamp(56px,8svh,80px);
+ --size:min(944px,max(416px,calc(100svh - var(--rail)*2 - var(--head) - 30px)),calc(100vw - var(--aside) - var(--gap) - 86px));
+ --gold:var(--sun);--base:var(--shade);--panel:color-mix(in srgb,var(--bank) 82%,var(--sky));--muted:color-mix(in srgb,var(--glint) 62%,var(--sky));--text:#fff5e7;--edge:#ffe6cc17;
+ display:block;background:var(--shade);color:var(--text);font-family:'Segoe UI Variable', 'Segoe UI', sans-serif
+}
+.ronin #dawnLand{display:block!important;position:fixed;inset:0;pointer-events:none;background:linear-gradient(to bottom,var(--shade) 2%,color-mix(in srgb,var(--sky) 61%,var(--shade)) 47%,color-mix(in srgb,var(--mid) 68%,var(--bank)) 80%,var(--shade));z-index:0}
+#dawnLand svg{width:100%;height:100%;display:block}
+.ronin #shell{padding:0 0 14px;width:100%;position:relative}
+.ronin #shell header{position:relative;inset:auto;flex-direction:row;width:100%;height:var(--head);justify-content:flex-start;align-items:center;margin:0;padding:0 clamp(20px,3vw,60px);background:color-mix(in srgb,var(--shade) 85%,transparent);border:0;border-bottom:1px solid var(--edge);gap:clamp(14px,3.8vw,72px)}
+.ronin .brand,.ronin #shell #skyChoose span{font-size:0;gap:0;line-height:1}
+.ronin #seal{display:flex!important;align-items:center;gap:10px;letter-spacing:-.8px;font-size:23px;font-weight:750;color:#fff4e5}
+.ronin #seal svg{width:38px;flex-shrink:0;margin:0}
+.ronin #shell nav{display:flex;align-items:center;gap:clamp(6px,1vw,22px);height:100%;border:0;background:none;padding:0}
+.ronin #shell nav button,.ronin #shell nav #puzzles{font-weight:600;letter-spacing:.03px;flex:none;color:#dfd3e2;padding:0 clamp(6px,1vw,16px);font-size:15px;position:relative;gap:9px}
+.ronin #shell nav button.active,.ronin #shell nav button:hover,.ronin #shell nav #puzzles:hover{background:transparent;color:var(--sun)}
+.ronin #shell nav button.active:after{background:var(--sun);height:3px;border-radius:5px 5px 0 0}
+.ronin #shell nav button :is(svg,.icon){display:block;color:inherit;width:19px;height:19px}
+.ronin #shell nav #puzzles{order:1}.ronin #shell nav #fxTab{order:2}.ronin #shell nav #netFriends{order:3}
+.ronin #shell .tools{flex-direction:row;width:auto;height:auto;margin-left:auto;justify-content:end;gap:6px;align-items:center}
+.ronin #shell .tools button{flex:none;padding:0;width:37px;min-width:0;height:37px;display:flex;margin:0;justify-content:center;align-items:center;gap:0;color:#e4dae4;border-radius:10px}
+.ronin #shell .tools button:hover{color:var(--sun);background:#ffffff12}
+.ronin #shell .tools :is(#sound,#prefs,#skyChoose) .icon{color:inherit;width:21px;height:21px}
+.ronin #shell #dawnMore{display:flex!important;letter-spacing:1px;font-size:14px}
+.ronin #shell #netProfile{order:5;overflow:hidden;margin-left:10px;border-radius:50%;background:none;box-shadow:0 0 0 2px var(--shade),0 0 0 3px #ffffff30}
+.ronin #shell #netProfile .netAv{width:100%;height:100%}.ronin #netProfile span{display:none}
+.ronin #shell #netProfile.onAir{box-shadow:0 0 0 2px var(--shade),0 0 0 3px #99e4a5}
+.ronin #shell main{width:calc(var(--size) + var(--aside) + var(--gap));margin:14px auto 0;gap:var(--gap);align-items:stretch}
+.ronin #shell #frame{box-shadow:0 0 0 1px #ffdbb43d,0 6px 0 -2px color-mix(in srgb,var(--bank) 50%,var(--sky)),0 16px 38px #0504154d;border-radius:11px}
+.ronin #board{isolation:isolate}
+.ronin #board .coord{font-variant-numeric:tabular-nums;font-weight:650;font-size:2cqw;left:5%;top:4%}
+.ronin #board .coord.file{right:5%;bottom:4%;left:auto;top:auto}
+.ronin #board .cell.pick:before{background:#ffbc5ba3}
+.ronin #board .cell.target:after{background:#23142642}
+.ronin #board .cell.target.take:after{background:transparent;border-color:#28132750}
+.lacquer{filter:drop-shadow(0 1px 0 #1c13262a)!important}
+.ronin #shell .player{gap:11px;height:var(--rail)}
+.ronin #shell #bottom{padding-top:4px}
+.ronin #shell .player strong{font-weight:700;font-size:16px;letter-spacing:.1px}
+.ronin #shell .player small{font-size:13px;color:#d0bdcc}
+.ronin #shell .player .captured:empty{display:none}
+.ronin #shell .player .pawnAv,.ronin #shell .player .pawnAv>*{border-radius:50%}
+.ronin .player .pawnAv{height:68%;box-shadow:0 0 0 1px #fff3}
+.ronin #shell .ronBot{background:var(--sky);color:var(--glint);display:grid;place-items:center}
+.ronin .ronBot .netSvg{width:70%;height:70%}
+.ronin #shell .player .clock{height:65%;border-radius:11px;gap:10px;min-width:104px;line-height:1;color:#e1d6e7;font-size:clamp(17px,2.35vh,22px);font-weight:630;letter-spacing:.45px;font-family:inherit;font-variant-numeric:tabular-nums;background:var(--bank);border:1px solid #fff2;padding:0 11px}
+.ronin #shell .player .clock.active{background:var(--glint);color:var(--shade);border-color:transparent}
+.ronin #shell .clock svg{width:17px}
+.ronin #shell aside,.ronin #dialog{background:var(--panel);box-shadow:0 18px 66px #0807183a,0 0 0 1px #f4d0ce18;border-radius:21px;border:0;color:var(--text)}
+.ronin #shell aside{--pad:clamp(14px,1.4vw,22px);height:calc(var(--size) + var(--rail)*2);align-self:center}
+.ronin #shell #log{padding:var(--pad) var(--pad) 0;gap:11px}
+.ronin #shell #gallery{padding:6px var(--pad) 0}
+.ronin #shell #gallery .tile,.ronin #shell #gallery #situations button{background:#ffffff09;border:1px solid #fff1;border-radius:9px}
+.ronin #shell #gallery .tile:hover{background:#fff2}
+.ronin.dawnHome #shell #log{padding-top:0;gap:clamp(10px,1.7svh,21px)}
+.ronin.dawnHome #dawnBanner{display:block!important;position:relative;isolation:isolate;overflow:hidden;margin:0 calc(-1 * var(--pad));height:clamp(108px,20svh,198px);flex:none}
+.ronin.dawnMatch #dawnBanner{height:clamp(92px,15svh,160px)}
+#dawnBanner>svg{display:block;width:100%;height:100%}
+#dawnBanner:after{content:"";position:absolute;inset:55% 0 0;pointer-events:none;background:linear-gradient(transparent,var(--panel));z-index:1}
+#dawnButton{position:absolute;bottom:5px;left:var(--pad);z-index:2;border:1px solid #fff2;border-radius:24px;padding:6px 11px;line-height:1;background:#151223bf;font-weight:600;font-size:13px;gap:7px;color:#fff4e9}
+#dawnButton .icon{color:var(--sun);width:17px;height:17px}#dawnButton .netSvg{transform:rotate(90deg);height:14px;width:14px}
+#dawnButton:hover{background:var(--shade)}
+.ronin #shell #netHome{order:1;padding:0;gap:clamp(7px,1.2svh,15px);justify-content:center;flex:1}
+.ronin #shell #netHome button{border:1px solid var(--edge);border-radius:14px;min-height:clamp(45px,7.5svh,76px);padding:9px 16px;gap:15px;background:#ffffff08;letter-spacing:.03px;font-weight:600;transition:background .22s,transform .22s}
+.ronin #shell #netHome #netGo{min-height:clamp(62px,10svh,94px);background:linear-gradient(110deg,color-mix(in srgb,var(--sun),var(--glint) 31%),var(--sun));color:var(--shade);box-shadow:0 6px 28px color-mix(in srgb,var(--sun) 11%,transparent);border-color:transparent}
+.ronin #shell #netGo small{color:var(--bank);font-weight:500;opacity:.8}
+.ronin #shell #netHome button:hover{background:#ffffff14;transform:translateY(-2px)}
+.ronin #netHome button .netSvg:first-child{width:26px;height:26px;color:var(--sun);stroke-width:1.55}
+.ronin #netHome #netGo .netSvg:first-child{width:30px;height:30px;color:inherit}
+.ronin.dawnHome:not(.network) #shell #netHome{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;align-content:center}
+.ronin #shell #netHome #netGo{grid-column:1/-1}
+.ronin #shell #netHome :is(#netBot,#netPals){flex-direction:column;justify-content:center;align-items:flex-start;font-size:15px;gap:9px;min-height:clamp(74px,11svh,116px);padding:11px 14px}
+.ronin #shell #netHome :is(#netBot,#netPals) span{flex:none}
+.ronin #netHome :is(#netBot,#netPals) .netSvg:last-child{display:none}
+.ronin #netHome #netBot{grid-area:2/1}
+.ronin #shell #netBot svg:first-child{color:var(--glint)}
+.ronin.dawnHome #shell #note{order:2;border-top:1px solid var(--edge);padding-top:clamp(9px,1.7vh,18px);align-items:center;grid-template-columns:19% minmax(0,1fr);margin:0}
+.ronin.dawnHome #note:before{border-radius:50%;clip-path:none;box-shadow:0 0 0 2px var(--panel),0 0 0 3px var(--edge)}
+.ronin.dawnHome #shell #note .summary{background:none;color:var(--glint);padding:4px 0 4px 15px;border:none;box-shadow:none}
+.ronin.dawnHome #note .summary strong{font-size:16px;letter-spacing:.05px}
+.ronin.dawnHome #note .summary .sub{color:#d5c9d4;font-weight:400;font-size:13px;line-height:1.45}
+.ronin.dawnHome #note .summary:before,.ronin.dawnHome #note .summary:after{display:none}
+.ronin.dawnHome .actions{order:3}
+.ronin.dawnHome:not(.dawnMatch) #shell .actions{display:none}
+.ronin #shell .actions button,.ronin #shell .transport button{background:#ffffff09;box-shadow:none;border:1px solid var(--edge);border-radius:9px;color:#efdfef}
+.ronin #shell .foot{border:0;padding:var(--pad);gap:7px}
+.ronin #shell .foot button,.ronin #shell #openFish{height:clamp(35px,5.6svh,50px);font-size:14px;background:#ffffff0c;border:1px solid var(--edge);box-shadow:none;padding:0 10px;color:var(--text);text-shadow:none;border-radius:11px}
+.ronin #shell #new{background:color-mix(in srgb,var(--sun) 11%,var(--panel));border:1px solid color-mix(in srgb,var(--sun) 25%,var(--panel));color:var(--sun);text-shadow:none;gap:5px;box-shadow:none;white-space:nowrap}
+.ronin #shell #flip,.ronin #shell #resign{width:40px;padding:0}
+.ronin #shell .foot button:hover{background:#ffffff1a}
+.ronin #shell #bar:not(:empty){background:#100c1e4d}
+.ronin #shell #bar #rvResume,.ronin #shell #bar #back,.ronin #rvBest{color:var(--sun)}
+.ronin #shell #history .row:nth-child(odd){background:#ffffff08}
+.ronin #shell #history .row button.chosen{background:#ffffff1f;color:var(--glint)}
+.ronin #shell #gauge{background:var(--shade);border-radius:6px}
+.ronin #gauge #gaugeWhite{background:var(--glint)}
+.ronin #dialog::backdrop{background:#0b0a1c94;backdrop-filter:blur(5px)}
+.ronin #dialog :is(.primary,#netSearch,#startGame,#pzStart){background:var(--sun);border:0;box-shadow:none;color:var(--shade);text-shadow:none}
+.ronin #dialog :is(.primary,#netSearch,#startGame):hover{filter:brightness(1.09)}
+.ronin #dialog :is(.choice,.switchRow,.netUser,.netBox input,#netLive,#netAdd,.netBox .netIcons button,#choice button){border-color:var(--edge);background:#ffffff09}
+.ronin #dialog :is(.sections,.matchTabs,#match #banner,.rvNav button,#rvSheetBtn,#rvTally button,.rvFoot button:not(.primary),.swatch,#skinChooser button){background:var(--bank);color:var(--text)}
+.ronin #dialog :is(#skinChooser button.picked,.swatch[aria-pressed="true"],.netIcons button[aria-pressed=true]){outline:2px solid var(--sun);box-shadow:none}
+.ronin #dialog :is(#netState,#modePick,.sections button.here){color:var(--sun)}
+.ronin #dialog .netBox small{color:#d0bfd3}
+.ronin #dialog #choice button:hover,.ronin #dialog #netLive:hover{background:#fff2}
+.ronin.network #shell :is(#dawnMore,#skyChoose,#dawnButton),.ronin.puzzling #shell :is(#dawnMore,#skyChoose,#netProfile,#dawnButton){display:none!important}
+.ronin .netDuel{margin-block:5px}
+@media(min-width:881px) and (max-width:1090px){
+ .ronin #shell header{padding:0 18px;gap:15px}
+ .ronin #shell nav{gap:0}.ronin #shell nav button{font-size:14px;gap:6px}
+ .ronin #shell .tools{gap:2px}
+}
+@media(min-width:881px) and (max-height:720px){
+ .ronin #shell aside{--pad:12px}.ronin.dawnHome #shell #log{gap:9px}
+ .ronin.dawnHome #shell #note:before{width:52px}
+ .ronin.dawnHome #shell #note .summary{min-height:40px}
+ .ronin #shell #netHome #netGo{min-height:61px}
+ .ronin.dawnMatch #shell #dawnBanner{height:83px}
+}
+@media(max-width:880px){
+ body.ronin{--rail:46px;--head:53px;--size:min(96vw,624px);--aside:var(--size);--gap:12px}
+ .ronin #shell header{padding:0 12px;gap:9px}
+ .ronin #shell #seal{font-size:18px;gap:6px}.ronin #seal svg{width:29px}
+ .ronin #shell .tools{gap:0}.ronin #shell .tools button{width:32px;height:32px}
+ .ronin #shell #netProfile{margin-left:5px;width:29px;height:29px}
+ .ronin #shell main{width:var(--size);margin:3px auto 0;display:flex;flex-direction:column;align-items:center}
+ .ronin #shell #arena{width:96%;margin:0 0 0 4%}.ronin.deferred:not(.puzzling) #shell #arena{width:100%;margin-left:0}
+ .ronin #shell .player strong{font-size:14px}.ronin #shell .player small{font-size:11px}
+ .ronin #shell .player .clock{min-width:82px;padding:2px 8px;gap:5px;font-size:17px}
+ .ronin #shell #gauge{right:calc(100% + 2px);top:var(--rail);bottom:var(--rail)}
+ .ronin #shell aside{width:100%;height:auto;min-height:0;--pad:14px}
+ .ronin.dawnHome #shell #log{gap:12px}
+ .ronin.dawnHome #shell #dawnBanner{height:clamp(108px,31vw,172px)}
+ .ronin.dawnMatch #shell #dawnBanner{display:none!important}
+ .ronin.dawnMatch #shell #log{padding-top:var(--pad)}
+ .ronin.dawnMatch #shell #note{order:0;padding-top:0;border:0}
+ .ronin.dawnMatch #shell #note:before{width:52px}
+ .ronin #shell #netHome #netGo{min-height:59px}
+ .ronin #shell #netHome :is(#netBot,#netPals){min-height:46px;font-size:13px;flex-direction:row;align-items:center;padding:8px;gap:8px}
+ .ronin #shell nav button :is(svg,.icon){width:16px;height:16px}
+}
+@media(max-width:740px){
+ .ronin #shell header{height:92px;align-items:flex-start;padding-top:10px}
+ .ronin #shell nav{position:absolute;inset:auto 0 0;height:42px;width:100%;justify-content:space-evenly;gap:0}
+ .ronin #shell nav button,.ronin #shell nav #puzzles{font-size:13px;padding:0 4px;gap:5px}
+ .ronin.puzzling #shell header{height:50px}
+}
+@media(max-width:389px){
+ .ronin #shell nav button :is(svg,.icon){display:none}
+ .ronin #shell aside{--pad:10px}.ronin #shell .foot{gap:4px}
+ .ronin #shell .foot button,.ronin #shell #openFish{padding:0 6px;font-size:13px}
+ .ronin #shell #netHome :is(#netBot,#netPals){font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ronin #dawnBanner>svg{animation:paintDawn .55s ease-out}
+ @keyframes paintDawn{from{opacity:.35;transform:scale(1.035)}}
+}
+
+body.ronin #shell header nav{background:transparent!important}
+.ronin #dialog #match :is(details,.matchBottom button:not(#startGame),.matchTabs button.picked,#presets button:hover){background:#ffffff0b}
+.ronin #dialog #match :is(#presets,select,.rating,#ruleCard){background:var(--bank);border-radius:8px}
+.ronin #dialog #match :is(.matchTabs button.picked,#banner small,#eloLabel,.matchTabs button:hover,details[open] summary){color:var(--sun)}
+.ronin #dialog #match .matchTabs button:not(.picked):not(:hover){color:var(--text)}
+.ronin #dialog #match :is(.portraits,#ruleList) button.picked{background:#ffffff10;border-color:var(--sun)}
+.ronin #dialog #match input{accent-color:var(--sun)}
+.ronin #dialog #match .matchBody{scrollbar-color:#ffffff32 transparent}
+.ronin #dialog #match .matchBottom button:not(#startGame):hover{background:#ffffff1a}
+.ronin #dialog#dialog:has(#match),.ronin #dialog#dialog:has(#options) .prefDone{background:var(--panel)}
+.ronin #dialog #options .sections{background:var(--bank);box-shadow:0 -16px 0 var(--panel),0 6px 0 var(--panel)}
+.ronin #dialog #options .prefDone{box-shadow:0 16px 0 var(--panel)}
+</style>
 </head>
 <body>
+<div id="dawnLand" aria-hidden="true"></div>
 <div id="shell">
 <header><div class="brand"><svg viewBox="0 0 40 42" fill="currentColor"><path d="M8 37 22 17l-13 9-6-4L16 8l-1-6 8 4c10 2 14 12 13 24l-8-10 5 17H20l6-14-11 14Z"/><path d="m14 15 6-3-3 4Z" fill="#171614"/></svg>Asufant<span>Chess</span></div>
 <div class="tools">
+<button id="dawnMore" aria-label="Ещё" title="Ещё">•••</button><button id="skyChoose" aria-label="Темы" title="Темы"></button>
 <button id="netProfile" title="Мой профиль"></button><button id="netEntry" title="Онлайн"></button><button id="netFriends" title="Друзья"></button><button id="sample" title="18. Rf6!!"><b>!!</b> Из видео</button><button id="troll">Тролль</button><button id="sound" title="Звук"></button><button id="prefs" title="Настройки" data-icon="settings"></button></div></header>
 <main>
 <section id="arena"><div id="gauge"><div id="gaugeWhite"></div><small id="value"></small></div>
@@ -969,6 +1154,7 @@ body.network #netHome b{font-size:20px}
 <div id="situations"></div><div class="speed"><span>Скорость</span><input aria-label="Скорость анимаций" type="range" min="5" max="18" value="10" id="speed"><output id="rate"></output></div><div id="lessonTitle">Разыграть позицию</div><div class="lessons"><button id="bishopTry" title="18.Rf6 Nxf6 19.Bxf6 Raf8 20.Bxe5"><b>!!</b> Bxe5</button><button id="sac"><b>!!</b> Жертва ладьи</button><button id="wally"><b>??</b> Мат от Wally</button></div>
 </section>
 <section id="log" hidden>
+<div id="dawnBanner"></div>
 <div id="reviewTools" hidden></div>
 <div id="note"></div>
 <section id="netHome" hidden></section>
@@ -1361,7 +1547,111 @@ function nova(p){
  return '<svg viewBox="0 0 100 100" class="piece vector nova '+side(p)+'" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="85%" y2="85%"><stop stop-color="'+shine+'"/><stop offset=".44" stop-color="'+middle+'"/><stop offset=".76" stop-color="'+middle+'"/><stop offset="1" stop-color="'+low+'"/></linearGradient></defs><g stroke-linejoin="round" stroke-linecap="round" stroke="'+edge+'" fill="url(#'+id+')" stroke-width="3.8">'+shape+'</g></svg>'
 }
 
-const normalPiece=p=>pref.set==="nova"?nova(p):pref.set==="hd"?hdPiece(p):pref.set!=='classic'?sculpt(p):'<svg class="piece '+side(p)+'" aria-hidden="true" viewBox="0 0 113 110" preserveAspectRatio="none"><image width="113" height="110" href="data:image/png;base64,'+photos[p]+'"/></svg>'
+let lacquerSerial=0
+function lacquer(p){
+ const white=side(p)==='w',edge=white?'#382737':'#150f21',base=white?'#fff9e8':'#31283f',dim=white?'#dcc0a4':'#21192e',deep=white?'#b98b80':'#171320',lit=white?'#ffffff':'#564961',accent=white?'#b55d46':'#e9ad79',id='lc'+(++lacquerSerial)
+ const f=(d,c,o=1)=>'<path d="'+d+'" stroke="none" fill="'+c+'" opacity="'+o+'"/>'
+ const l=(d,c=edge,w=3)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none"/>'
+ const disk=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="none"/>'
+ const form=d=>'<path d="'+d+'" fill="url(#'+id+')"/>'
+ const platform=form('M24 72H76L83 82V88H17V82Z')+f('M22 79H78L82 85H18Z',dim)+l('M20 81H80',edge,2.4)+l('M27 74H73',lit,2.2)
+ const stem=form('M36 40H64L61 51L66 65L74 72H26L34 65L39 51Z')+f('M57 49L59 52L64 66L70 70H53Z',dim)+f('M43 49L45 56L39 67L34 68Z',lit)
+ const shapes={
+ p:form('M23 87V81L31 73Q41 62 41 54L35 51L38 45Q32 39 34 31Q35 23 50 14Q65 23 66 31Q68 39 62 45L65 51L59 54Q59 62 69 73L77 81V87Z')+f('M50 17L45 33L50 44H40Q28 33 50 17Z',lit)+f('M61 27Q68 37 59 44L51 44Z',dim)+l('M39 45H61M38 52H62M25 80H75',edge,2.8)+f('M55 55Q56 67 65 76L57 77Z',dim)+f('M28 82H73V85H26Z',dim),
+ r:stem+form('M19 18H32L34 28H43V18H57V28H66L68 18H81L78 37L67 45H33L22 37Z')+f('M21 21H27L29 35L23 34ZM36 35H74L66 42H32Z',dim)+l('M23 36H77')+l('M35 48H65',edge,4)+platform,
+ n:form('M22 73L28 63L49 48L52 39L44 45L35 46L25 56L15 51L14 44L30 26L30 13L41 18L48 9L55 18L66 22L76 32L83 46L76 43L84 59L77 56L81 73Z')+f('M47 19L64 26L75 40L68 37L79 53L71 49L75 70H63L66 54L60 32Z',dim)+f('M25 70L50 51L54 43L54 55L39 70Z',lit)+f('M43 19L30 39L18 46L32 27L32 19Z',lit)+l('M51 18L63 30L68 44L68 63',edge,3)+f('M31 34L42 29L38 35L32 37Z',white?edge:'#fed095')+l('M20 48L23 46',white?edge:lit,2.5)+platform,
+ b:form('M26 73L36 62L40 53Q25 47 30 33L50 10L56 18L45 35L48 40L61 24Q83 42 60 53L64 62L74 73Z')+f('M51 14L33 36L35 44L40 42L38 35Z',lit)+f('M64 30Q77 45 56 50L60 42Z',dim)+l('M38 54H62',edge,4)+f('M53 56L57 56L62 65L68 71H58Z',dim)+platform+disk(50,63,3.8,accent),
+ q:form('M26 73L34 59L17 23L37 36L50 10L63 36L83 23L66 59L74 73Z')+f('M51 16L60 40L51 52Z M66 42L77 32L66 53L59 53Z',dim)+f('M47 22L40 38L46 49Z M23 29L36 42L40 51L35 50Z',lit)+l('M32 54Q50 49 68 54M33 61Q50 56 67 61',edge,3.1)+f('M50 28L55 38L50 46L45 38Z',accent)+platform,
+ k:form('M46 9H54V16H62V23H54V31Q63 25 72 29Q90 36 79 50L67 61L72 72H28L33 61L21 50Q10 36 28 29Q37 25 46 31V23H38V16H46Z')+f('M55 36L66 31L75 35L65 37L54 52Z',lit)+f('M41 35L29 30L22 35L23 45L27 37Z',lit)+f('M77 36Q87 44 66 57H57Z',dim)+l('M45 31L50 37L55 31M32 58Q50 53 68 58M33 64Q50 59 67 64',edge,3)+disk(50,46,5.5,accent)+platform
+ }
+ return '<svg class="piece vector lacquer '+side(p)+'" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" x2="95%" y1="0" y2="35%"><stop stop-color="'+lit+'"/><stop offset=".38" stop-color="'+base+'"/><stop offset=".72" stop-color="'+base+'"/><stop offset="1" stop-color="'+dim+'"/></linearGradient></defs><g stroke="'+edge+'" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round">'+shapes[p.toLowerCase()]+'</g></svg>'
+}
+
+// A cut-paper panorama. One seed keeps the pine line and reflections stable when changing colours.
+const roninSkies={
+ ember:['Ронин','dawn','#482f58','#d76170','#ffb77c','#fff0bc','#ac546a','#794060','#452c50','#211c34','#131323','#ff906d','#f6d8b8','#a05e68'],
+ moon:['Лунный сад','moonlake','#161a45','#474992','#dc9ab8','#ffedcf','#6f568d','#524074','#373462','#201f44','#12132b','#b6adff','#e1e0f5','#7776ac'],
+ reed:['Нефрит','reeds','#1e3848','#558788','#ffdca5','#fff5cd','#56837a','#355e60','#254650','#172d39','#0c1923','#92dec7','#f2e7cb','#62867d']
+}
+function dawnArt(p){
+ const [title,key,sky,mid,horizon,halo,far,ridge,near,bank,ink]=roninSkies[p]
+ let seed=762
+ const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
+ const path=(d,c,o=1)=>'<path d="'+d+'" fill="'+c+'" opacity="'+o+'"/>'
+ const disc=(x,y,r,c,o=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" opacity="'+o+'"/>'
+ const at=(x,y,s,txt)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+txt+'</g>'
+ const grad=(id,a,b,c)=>'<linearGradient id="'+id+key+'" x2="0" y2="1"><stop stop-color="'+a+'"/><stop offset=".6" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></linearGradient>'
+ let g='<svg role="img" aria-label="'+title+'" viewBox="0 0 760 296" preserveAspectRatio="xMidYMid slice"><defs>'+grad('sky',sky,mid,horizon)+grad('lake',horizon,ridge,bank)+'</defs><path fill="url(#sky'+key+')" d="M0 0H760V296H0Z"/>'
+ for(let i=0;i<75;i++)g+=disc(~~(rnd()*760),~~(rnd()*100),rnd()*1.5,halo,.15+rnd()*.65)
+ for(let r of [132,107,91,78])g+=disc(490,130,r,halo,.055)
+ g+=disc(490,130,73,halo)
+ g+=path('M0 100L150 98L176 94H213L228 90H337L281 92L270 97H411L301 102H0M440 86L555 84L573 80H696L645 88Z M332 135L394 130H474L485 126H599L558 131H658L603 137Z',horizon,.6)
+ g+=path('M0 150L45 143 84 150 113 144 161 157 205 140 244 148 322 130 359 154 420 150 462 170 495 159 540 164 592 132 621 145 671 129 760 104V228H0Z',far,.55)
+ g+=path('M10 207L137 178L205 154L248 132L302 91L327 92L342 109L354 114L376 133L406 151L435 160L454 173L556 201Z',ridge)
+ g+=path('M312 94L329 96L348 115L355 116L376 133L407 151L435 160L456 173L516 191L399 177L376 163L353 157L340 144L318 139L330 141Z',far)
+ g+=path('M239 138L303 90L328 91L342 107L355 114L381 137L350 122L363 140L328 111L340 134L315 108L306 115L306 105L276 130L285 114Z',horizon,.93)
+ g+=path('M275 111L303 90L327 91L337 102L321 97L304 100Z',halo,.92)
+ g+=path('M0 147L98 161L142 154L177 176L192 173L226 189L279 173L300 176L341 188L365 184L423 197L460 188L494 190L560 171L580 174L618 157L651 158L760 126V218H0Z',near)
+ g+='<path d="M0 202H760V296H0Z" fill="url(#lake'+key+')"/>'
+ for(let j=0;j<90;j++){
+  const y=203+~~(rnd()*83),w=1+~~(rnd()*38),x=~~(rnd()*760)
+  g+=path('M'+x+' '+y+'h'+w+'l-3 1h-'+w+'Z',j%3?bank:halo,.24)
+ }
+ for(let j=0;j<26;j++){
+  const y=204+j*3,w=~~(rnd()*(70-j*1.7)+9),x=489+~~(rnd()*22)-11-w/2
+  g+=path('M'+x+' '+y+'h'+w+'l-6 2h-'+w+'Z',halo,.91-j*.026)
+ }
+ function pine(x,y,s,c){
+  let a='M-1 0L0 -42L1 0Z'
+  for(let i=0;i<6;i++){let b=2+i*1.35,h=-45+i*6;a+='M0 '+h+'l-'+b+' 10 2 -1 -4 3 '+(b+3)+' -2 '+(b+2)+' 2 -4 -4 2 2Z'}
+  return at(x,y,s,path(a,c))
+ }
+ for(let i=0;i<64;i++){let x=rnd()*310;g+=pine(x,211-x*.12+19*Math.sin(x*.006),.3+rnd()*.47,bank)}
+ g+=path('M0 164L104 188L181 189 210 203 259 200 306 208 359 222H0ZM760 127L701 158 656 155 636 165 603 170 569 195 537 202 515 210 760 212Z',bank)
+ for(let i=0;i<48;i++){let x=573+rnd()*202;g+=pine(x,191-(x-573)*.22,.23+rnd()*.7,bank)}
+ function temple(x,y,s){
+  let a=path('M-3 -74L0 -151L3 -74Z M-25 0V-28H25V0Z',ink)
+  for(let i=0;i<4;i++){
+   let size=1-i*.125
+   a+=at(0,-6-i*25,size,path('M-26 0V-25H26V0ZM-52 -12Q-28 -10 -4 -37H4Q29 -10 52 -12L46 -7L23 -4H-23L-46 -7Z',ink)+path('M-50 -13Q-26 -12 -3 -38Q-23 -10 -50 -10Z',mid))
+   for(let j=-2;j<3;j++)a+=path('M'+(j*8*size-1)+' '+(-9-i*25)+'h3v5h-3Z',halo,rnd()*.6+.34)
+  }
+  return at(x,y,s,a)
+ }
+ g+=temple(647,183,.93)
+ g+=path('M0 204L142 214L187 229L247 231L281 245L378 259L414 281L580 290L633 267L664 250L693 242L720 236L760 209V296H0Z',ink)
+ g+=path('M0 97L66 169 89 167 119 197 164 202 192 221 239 223 280 233 218 231 204 237 0 245ZM558 252L590 241L654 233L676 213L717 210L760 188V248Z',ink)
+ for(let [x,y,s] of [[11,198,3.8],[36,191,2.1],[52,193,2.9],[77,200,1.6],[105,214,1.6],[123,216,1.1],[703,229,1.5],[725,214,2.4],[754,207,4.2]])g+=pine(x,y,s,ink)
+ // Shinto gate, lanterns and dark lacquer pillars
+ g+=at(196,221,1.16,path('M-37 0L-32 -89H-24L-28 0ZM37 0L32 -89H24L28 0ZM-46 -70H46V-64H-46ZM-3 -87H3V-66H-3ZM-51 -88Q0 -79 51 -88L48 -82H-48Z',ink)+path('M-62 -99Q0 -87 62 -99L56 -90Q0 -81 -56 -90Z',ink)+path('M-33 -63L-36 0H-34L-31 -63ZM30 -64L33 0H35L32 -64ZM-52 -89H48L44 -87H-46Z',mid)+path('M-42 0V-8H-24V0ZM42 0V-8H24V0Z',ink))
+ for(let i=0;i<6;i++)g+=at(353+i*17,62-3*i+Math.sin(i)*10,.52+rnd()*.72,path('M-9 -4Q-4 -5 0 -1Q3 -6 9 -5Q3 -3 0 2Z',ink))
+ // Blossom canopy
+ g+=path('M-4 -4H35L71 30L123 39L160 33L185 20L205 23L167 43L131 49L165 58L190 56L166 62L126 56L99 60L129 73L93 65L63 47L35 44L0 62Z',ink)
+ for(let i=0;i<350;i++){let x=rnd()*251-5,y=52-Math.pow((x-110)/32,2)+rnd()*38-Math.abs(x-103)*.28-23;let color=[ink,ink,near,ridge,far,mid][~~(rnd()*6)];g+=disc(x,y,0.8+rnd()*5,color,.91)}
+ for(let i=0;i<16;i++)g+=at(50+rnd()*183,50+rnd()*93,rnd()+.35,path('M-4 0Q-2 -3 4 -3Q2 2 -4 0',horizon))
+ return g+'</svg>'
+}
+function mountainFringe(){
+ let seed=13,r=()=>((seed=seed*16807%2147483647)/2147483647),svg='<svg viewBox="0 0 1600 960" preserveAspectRatio="none" aria-hidden="true">'
+ for(let i=0;i<180;i++)svg+='<circle cx="'+~~(1600*r())+'" cy="'+~~(730*r())+'" r="'+(.4+r()*1.2)+'" fill="var(--glint)" opacity="'+(.15+r()*.55)+'"/>'
+ for(let i=0;i<4;i++){
+  let h=510+i*103,points=''
+  for(let x=0;x<=1600;x+=8){
+   let y=h+Math.sin(x*.014+i*5)*47+Math.sin(x*.031+1+i)*12+r()*12+110*Math.sin(x*Math.PI/1600)
+   points+=x+','+~~y+' '
+  }
+  svg+='<polygon points="0,960 '+points+'1600,960" fill="var(--shade)" opacity="'+(.28+i*.16)+'"/>'
+ }
+ for(let j=0;j<100;j++){
+  let x=r()*340,y=962,h=(1.3+r()*2.2)*Math.pow((390-x)/350,.87)
+  svg+='<path transform="translate('+(j%2?1600-x:x)+' '+y+') scale('+h+')" fill="var(--shade)" d="M-1 0L0 -75L1 0Z'
+  for(let i=0;i<10;i++){let w=2+i*1.23;svg+='M0 '+(-78+i*7)+'l-'+w+' 13 3 -2 -5 5 '+(w+2)+' -2 '+(w+2)+' 2 -4 -4 2 1Z'}
+  svg+='"/>'
+ }
+ return svg+'</svg>'
+}
+
+const normalPiece=p=>pref.set==="lacquer"&&"pnbrqk".includes(p.toLowerCase())?lacquer(p):pref.set==="nova"?nova(p):pref.set==="hd"?hdPiece(p):pref.set!=='classic'?sculpt(p):'<svg class="piece '+side(p)+'" aria-hidden="true" viewBox="0 0 113 110" preserveAspectRatio="none"><image width="113" height="110" href="data:image/png;base64,'+photos[p]+'"/></svg>'
 
 ;
 const types={
@@ -1393,11 +1683,11 @@ function stamp(k){
 }
 const glyph=stamp
 const badge=k=>k?'<span class="badge" style="--c:'+types[k][1]+'" title="'+types[k][0]+'">'+glyph(k)+'</span>':''
-const pref={scene:null,scenePlayer:'w',sceneDuo:false,mode:'classic',persona:'shuffle',sfLevel:7,army:'mine',loadout:{q:'a',n:'d',b:'h',r:'c'},jewel:'classic',giveUp:false,depth:16,when:'after',brillKey:'Mouse4',badKey:'Mouse5',mark1:'brilliant',mark2:'blunder',extra:true,elo:1200,style:'auto',opening:'auto',anyElo:false,chime:true,sfx:'video',volume:48,slide:'normal',captions:true,captured:true,gauge:true,highlight:true,graph:true,badges:true,set:'nova',novaVersion:1,sharpVersion:1,paper:'coal',control:'both',queen:false,premove:true,quiet:true,coach:true,pace:1.5,theme:"fjord",sound:true,fx:true,speed:1,troll:'off',dots:true,arrows:true,coords:true}
+const pref={sun:'ember',priorLook:null,dawnVersion:1,scene:null,scenePlayer:'w',sceneDuo:false,mode:'classic',persona:'shuffle',sfLevel:7,army:'mine',loadout:{q:'a',n:'d',b:'h',r:'c'},jewel:'classic',giveUp:false,depth:16,when:'after',brillKey:'Mouse4',badKey:'Mouse5',mark1:'brilliant',mark2:'blunder',extra:true,elo:1200,style:'auto',opening:'auto',anyElo:false,chime:true,sfx:'video',volume:48,slide:'normal',captions:true,captured:true,gauge:true,highlight:true,graph:true,badges:true,set:'lacquer',novaVersion:1,sharpVersion:1,paper:'coal',control:'both',queen:false,premove:true,quiet:true,coach:true,pace:1.5,theme:"dawn",sound:true,fx:true,speed:1,troll:'off',dots:true,arrows:true,coords:true}
 const defaults={...pref};try{
  let old=JSON.parse(localStorage.getItem('asufantOwl1')||'{}')
  for(const k in defaults)if(Object.hasOwn(old,k))pref[k]=old[k]
- if(!old.novaVersion&&['hd','classic'].includes(pref.set))pref.set='nova'
+ if(!old.dawnVersion){pref.priorLook={theme:old.theme||'fjord',set:old.set||'nova',paper:old.paper||'coal'};pref.sun='ember';pref.set='lacquer';pref.theme='dawn'}
 }catch{}
 const remember=()=>{try{localStorage.setItem('asufantOwl1',JSON.stringify(pref))}catch{}}
 let duo=pref.mode==='scene'&&pref.sceneDuo,me=pref.mode==='scene'?pref.scenePlayer:'w',flip=false,tab='game',branch=null,at=0,demo=null,selected=-1,drag=null,marks=[],botTimer,fxTimer,botAfter=0,clock=[0,0],tick=performance.now(),live=[],ready=false,failure=false,worker,task,queue=[],engineTimer
@@ -2799,7 +3089,7 @@ function pv(s,p){
  return t.join(' ')
 }
 function panel(){
- if(quest){$('netHome').hidden=true;delete $('note').dataset.mood;pzPanel();return}logResult();renderArm();$('resign').disabled=!canResign();
+ document.body.classList.toggle('dawnHome',!branch&&!quest&&!arena&&!demo&&tab==='game');document.body.classList.toggle('dawnMatch',!!at||netPlaying());if(quest){$('netHome').hidden=true;delete $('note').dataset.mood;pzPanel();return}logResult();renderArm();$('resign').disabled=!canResign();
  document.body.classList.toggle('deferred',!reviewing()&&!demo);
  updateGauge();
  for(let k of ['game','fx'])$(k+'Tab').classList.toggle('active',tab===k||k==='game'&&tab==='analysis')
@@ -3124,7 +3414,7 @@ function players(){
   el.innerHTML=fishIcon(arena.cfg[c]);el.style.background='none'
  }
  $('bottom').querySelector('.clock').insertAdjacentHTML('beforebegin','<button id="roundInfo" hidden></button><button id="eyeArc" hidden title="Подсмотреть">◉</button>')
- hookRound();arcDisplay();netPeople();time()
+ hookRound();arcDisplay();netPeople();if(document.body.classList.contains('ronin')&&!duo&&!arena&&!demo&&!branch?.[0]?.video&&!branch?.[0]?.wally&&rival.id==='shuffle'){const av=$((me==='b')!==flip?'bottom':'top').querySelector('.pawnAv');if(av){av.innerHTML=netSvg('bot');av.classList.add('ronBot')}}time()
 }
 function points(r){
  if(arena&&!branch&&r.snap!=null)return r.snap;if(!reviewing()||!doneReview(r))return null;
@@ -3389,10 +3679,11 @@ function coachUI(r,k,status){
   }
  }
 }
-const palettes={fjord:['Фьорд','#e9ead8','#739689'],
+const palettes={...Object.fromEntries(Object.values(roninSkies).map(a=>[a[1],[a[0],a[12],a[13]]])),fjord:['Фьорд','#e9ead8','#739689'],
  wood:['Дерево','#efd3a1','#925d38'],green:['Классика','#eeeed2','#769656'],blue:['Океан','#dee9ed','#6486a3'],sand:['Песок','#f4e3c3','#bb8964'],slate:['Графит','#d5dbe0','#788798'],mint:['Мята','#e0f0db','#609e89'],ice:['Лёд','#e8f4fc','#93bcd5'],violet:['Сирень','#ece3f3','#9381b2'],rose:['Коралл','#ffe9d9','#c77c72'],night:['Сумерки','#98a8bb','#415167'],olive:['Олива','#ece7c5','#92915d'],coffee:['Кофе','#efdbca','#936855']
 }
 function setLook(){
+ dawnRefresh()
  let [name,light,dark]=palettes[pref.theme]||palettes.wood
  board.style.setProperty('--light',light);board.style.setProperty('--dark',dark)
  document.body.dataset.paper=pref.paper
@@ -3496,7 +3787,7 @@ function configure(){
  const field=(k,l,choices)=>'<label class="switchRow">'+l+'<select id="'+k+'">'+Object.entries(choices).map(([v,t])=>'<option value="'+v+'" '+(String(pref[k])===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'
  const tab=(v,l)=>'<button data-section="'+v+'">'+l+'</button>'
  const tiles=Object.entries(palettes).map(([key,[name,a,b]])=>'<button type="button" class="swatch" data-theme="'+key+'" aria-pressed="'+(pref.theme===key)+'"><i style="--a:'+a+';--b:'+b+'"></i>'+name+'</button>').join('')
- const body='<div id="options"><div class="sections">'+tab('look','Доска')+tab('play','Игра')+tab('media','Эффекты')+tab('keys','Кнопки')+'</div><div class="prefsPage" id="lookPage"><div class="swatches">'+tiles+'</div>'+
+ const body='<div id="options"><div class="sections">'+tab('look','Доска')+tab('play','Игра')+tab('media','Эффекты')+tab('keys','Кнопки')+'</div><div class="prefsPage" id="lookPage"><button id="openDawn">'+rSun+'Темы игры · '+(roninSkies[sunglass]?.[0]||'Прежний вид')+'</button><div class="swatches">'+tiles+'</div>'+
  '<div class="setTitle">Фигуры</div><div id="skinChooser"></div>'+field('paper','Фон',{coal:'Уголь',midnight:'Полночь',forest:'Лес',plum:'Слива',black:'Чёрный'})+
  toggle('coords','Координаты')+toggle('dots','Возможные ходы')+toggle('highlight','Последний ход')+toggle('captured','Взятые фигуры')+toggle('gauge','Шкала оценки')+toggle('graph','График партии')+'</div>'+
  '<div class="prefsPage" id="playPage" hidden>'+field('depth','Глубина разбора',{14:'14 · Быстро',16:'16 · Подробно',18:'18 · Глубоко'})+field('control','Как ходить',{both:'Клик и перенос',tap:'Кликом',drag:'Перетаскиванием'})+
@@ -3506,7 +3797,7 @@ function configure(){
  '<div class="prefsPage" id="mediaPage" hidden>'+toggle('fx','Анимации ходов')+toggle('badges','Значки на доске')+toggle('extra','Особые знаки ходов')+toggle('captions','Подписи над клеткой')+field('jewel','Brilliant',{classic:'Как в записи',split:'Сближение',turn:'Поворот'})+field('slide','Движение фигур',{normal:'Плавное',quick:'Быстрое',none:'Мгновенное'})+
  '<label class="switchRow">Скорость эффектов<input id="mspeed" type="range" min="5" max="18" value="'+pref.speed*10+'"><output id="sNum">'+pref.speed.toFixed(1)+'×</output></label>'+
  toggle('sound','Звуки')+field('sfx','Звуки доски',{video:'Из записи',classic:'Классические'})+toggle('chime','Сигнал Brilliant и Profound')+'<label class="switchRow">Громкость<input id="vol" type="range" min="0" max="100" value="'+pref.volume+'"><output id="vNum">'+pref.volume+'%</output></label></div>'+keyMarkup()+'</div><div class="prefDone"><button id="resetLook">Сбросить</button><button class="primary" id="done">Готово</button></div>'
- modal('Настройки',body)
+ modal('Настройки',body);$('openDawn').onclick=dawnPicker
  paintSkins()
  $('skinChooser').onclick=e=>{const b=e.target.closest('button[data-set]');if(!b)return;pref.set=b.dataset.set;paintSkins();refresh()}
  const refresh=()=>{update();draw();panel()}
@@ -3855,7 +4146,7 @@ function arcTag(r){
  return r.s.v?(rival.id==='engine'&&!duo&&(!r.s.edited||projectFen(r.s))?'Stockfish + Asufant':'Asufant · варианты'):'Stockfish 19 Lite'
 }
 
-const sets={nova:'Nova',hd:'Чёткие HD',classic:'Из записи',carved:'Резные',flat:'Контрастные',ink:'Тушь',sandstone:'Самшит',cloud:'Облако',club:'Клуб',aurum:'Золото',steel:'Серебро',ruby:'Рубин',lagoon:'Бирюза',violets:'Аметист',ghost:'Призрак',retro:'Пиксели',minty:'Нефрит'}
+const sets={lacquer:'Ронин',nova:'Nova',hd:'Чёткие HD',classic:'Из записи',carved:'Резные',flat:'Контрастные',ink:'Тушь',sandstone:'Самшит',cloud:'Облако',club:'Клуб',aurum:'Золото',steel:'Серебро',ruby:'Рубин',lagoon:'Бирюза',violets:'Аметист',ghost:'Призрак',retro:'Пиксели',minty:'Нефрит'}
 Object.assign(palettes,{
  linen:['Лён','#f2f1e4','#878681'],polar:['Полюс','#f1f0ed','#bedbea'],cobalt:['Кобальт','#effaff','#5293f5'],flamingo:['Фламинго','#fff6f6','#ef98a4'],onyx:['Оникс','#727e89','#272e3d'],peach:['Персик','#fff1d2','#cb763f'],spring:['Весна','#fafafa','#72973d'],steel:['Сталь','#aaa7a0','#636363'],emerald:['Изумруд','#eee','#326c53'],milk:['Зефир','#fff9f9','#f6cccf'],red:['Рубин','#c24a52','#363435'],ash:['Пепел','#dedede','#aaa'],honey:['Мёд','#ffe5b1','#cf8c18'],gild:['Латунь','#ffffee','#cfaa60'],oat:['Овёс','#eecda4','#ce9e63'],tide:['Прибой','#bcdfec','#21628c'],moss:['Мох','#e9e3be','#858151'],cocoa:['Какао','#e4c49b','#834832'],maple:['Клён','#ffe5bb','#ab6040'],mist:['Дымка','#d8d2cf','#867f7c'],marine:['Глубина','#a6c1d0','#25404c'],jade:['Малахит','#cbe1cd','#41866e'],plum:['Слива','#e8d6ea','#745678'],caramel:['Карамель','#edba7a','#804729']
 })
@@ -5273,7 +5564,65 @@ function netInit(){
 }
 
 
-netInit();
+let sunglass='',roninBooted=false
+const roninMark='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="var(--sun)"/><path fill="var(--shade)" d="M10 40L30 21 21 26 10 29 7 24 22 12 22 6 31 12 35 8 37 15Q45 21 43 40L37 29 39 40H26L34 23 19 40Z"/><path fill="var(--sun)" d="M16 21L23 16 21 20Z"/><path d="M10 43H42" stroke="var(--shade)" stroke-width="2.5"/></svg>'
+const rSun='<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.3"/><path d="M12 2V4M12 20V22M4 12H2M22 12H20M5 5L6 6M18 18L19 19M5 19L6 18M18 6L19 5"/></svg>'
+const rPuzzle='<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 4H9A3 3 0 1 1 15 4H20V10A3 3 0 1 1 20 16V21H14A3 3 0 1 0 8 21H4V16A3 3 0 1 0 4 10Z"/></svg>'
+const rBoard='<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 12H21M12 3V21"/><path d="M4 4H12V12H4ZM12 12H20V20H12Z" stroke="none" fill="currentColor"/></svg>'
+function dawnRefresh(){
+ if(!roninBooted)return
+ const b=document.body, key=Object.hasOwn(roninSkies,pref.sun)?pref.sun:'classic'
+ if(sunglass===key)return
+ sunglass=key
+ const plus=key!=='classic'
+ const header=document.querySelector('#shell header'),nav=document.querySelector('#shell nav'),tools=header.querySelector('.tools')
+ b.classList.toggle('ronin',plus);b.dataset.dawn=key
+ if(plus){
+  const [name,,sky,mid,,glint,,,,bank,shade,sun]=roninSkies[key]
+  for(let [k,v] of Object.entries({sky,mid,glint,bank,shade,sun}))b.style.setProperty('--'+k,v)
+  header.insertBefore(nav,tools)
+  nav.append($('netFriends'))
+  $('gameTab').innerHTML=rBoard+'Партия'
+  $('puzzles').innerHTML=rPuzzle+'Пазлы'
+  $('dawnBanner').innerHTML=dawnArt(key)+'<button title="Сменить тему" id="dawnButton">'+rSun+name+netSvg('arrow')+'</button>'
+  $('dawnButton').onclick=dawnPicker
+  if(!$('dawnLand').firstChild)$('dawnLand').innerHTML=mountainFringe()
+ }else{
+  document.querySelector('#shell aside').prepend(nav)
+  tools.insertBefore($('netFriends'),$('sample'))
+  $('gameTab').innerHTML=ic('list')+'Партия'
+  $('puzzles').innerHTML='Пазлы'
+ }
+}
+function dawnChoose(key){
+ if(key==='classic'){
+  Object.assign(pref,pref.priorLook||{theme:'fjord',set:'nova',paper:'coal'})
+ }else{
+  if(pref.sun==='classic')pref.priorLook={theme:pref.theme,set:pref.set,paper:pref.paper}
+  pref.theme=roninSkies[key][1];pref.set='lacquer'
+ }
+ pref.sun=key;update();draw();panel()
+}
+function dawnPicker(){
+ if(quest||netPlaying())return
+ modal('Тема игры','<div id="dawnList">'+Object.entries(roninSkies).map(([k,a])=>'<button data-sky="'+k+'" aria-pressed="'+(k===sunglass)+'">'+dawnArt(k).replaceAll(a[1],a[1]+'Sample')+'<b>'+a[0]+'</b><i style="background:'+a[12]+';color:'+a[13]+'"></i></button>').join('')+'<button data-sky="classic" aria-pressed="'+(sunglass==='classic')+'"><span>'+ic('undo')+'</span><b>Прежний вид</b></button></div>')
+ dialog.querySelectorAll('[data-sky]').forEach(x=>x.onclick=()=>{dawnChoose(x.dataset.sky);dialog.close()})
+}
+function dawnInit(){
+ document.querySelector('.brand').insertAdjacentHTML('beforeend','<b id="seal">'+roninMark+'Asufant</b>')
+ $('skyChoose').innerHTML=rSun+'<span>Темы</span>'
+ $('skyChoose').onclick=dawnPicker
+ $('dawnMore').onclick=()=>{
+  modal('Ещё','<div class="moreRows"><button id="showRecorded">'+ic('play')+'Партия из видео</button><button id="showTroll">'+ic('smile')+'Тролль-режим</button><button id="showThemes">'+rSun+'Темы игры</button></div>')
+  $('showRecorded').onclick=()=>{dialog.close();$('sample').click()}
+  $('showTroll').onclick=()=>$('troll').click()
+  $('showThemes').onclick=dawnPicker
+ }
+ roninBooted=true;dawnRefresh()
+}
+
+
+dawnInit();netInit();
 update();newGame();boot();setInterval(time,250)
 
 </script>
