@@ -1149,6 +1149,20 @@ body.ronin #shell header nav{background:transparent!important}
 @media(max-width:880px){.tableLive #shell #log{max-height:none;overflow:visible}.tableLive #shell #history{min-height:118px;max-height:200px}.tableLive #shell #graph{display:none}.tableLive #shell #tableStrip{gap:5px}.tableLive #shell #history .row button{min-height:37px}}
 @media(max-height:720px) and (min-width:881px){.tableLive #shell #graph{display:none}}
 
+</style><style>#shell #note .status #gradeWhy{background:#ffffff0e;border:1px solid #ffffff0f;color:var(--sun,var(--gold));padding:5px 9px;border-radius:8px;font-size:12px;line-height:1.2;flex-shrink:0}
+#shell #note .status #gradeWhy:hover{background:#ffffff20}
+#shell #note .status:has(#gradeWhy){flex-wrap:wrap}
+#gradeCard{font-size:14px;line-height:1.4}
+#gradeCard .exHead,#gradeCard .exRow{display:flex;align-items:center;gap:10px}
+#gradeCard .exHead{font-size:20px;letter-spacing:-.3px;color:var(--label)}
+#gradeCard .exHead .badge{width:32px;height:32px}
+#gradeCard p{margin:10px 0 15px;line-height:1.5;color:inherit}
+#gradeCard .exRow{padding:9px 0;border-top:1px solid #ffffff19;justify-content:space-between}
+#gradeCard .exRow b{font-variant-numeric:tabular-nums;white-space:nowrap}
+#gradeCard .exVar{border-radius:11px;padding:12px;background:#ffffff0b;margin:9px 0;display:grid;grid-template-columns:1fr auto;gap:5px}
+#gradeCard .exVar span{color:var(--label)}
+#gradeCard small{opacity:.78;font-size:12px;grid-column:span 2}
+#gradeCard>small{display:block;margin-top:12px}
 </style></head>
 <body>
 <div id="dawnLand" aria-hidden="true"></div>
@@ -1461,6 +1475,7 @@ function notation(s,a,list,check,mate){
 const openings=[
 ['C50','Итальянская партия','e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+','Выведи слона на c4, чтобы нацелиться на f7. Пешка c3 поддержит удар d4.'],
 ['C54','Итальянская · тихая игра','e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 O-O d6 c3 O-O','Укрепи центр ходом d3 и спрячь короля. Подготовь продвижение d4 без спешки.'],
+['C55','Защита двух коней','e4 e5 Nf3 Nc6 Bc4 Nf6 O-O Nxe4','Чёрные могут взять на e4. Сыграй d4 и открой центр.'],
 ['C51','Гамбит Эванса','e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 exd4 O-O','Отдай пешку b ради темпа на слона. Займи центр и открой линии для атаки.'],
 ['C60','Испанская партия','e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6','Создай давление на защитника пешки e5. Отведи слона и подключи ладью к линии e.'],
 ['C65','Берлинская защита','e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5','Сразу атакуй пешку e4 конём. После размена на c6 у чёрных остаются два слона.'],
@@ -1729,33 +1744,124 @@ function sacrifice(p,r){
  if(v<3||v>9||v<=taken)return false
  return r.legal.some(a=>a.j===m.j&&(v>val(r.s.b[a.i])+taken||!moves(apply(r.s,a)).some(z=>z.j===m.j)))
 }
-function grade(p,r){
- if(r.goal||r.mate)return 'best';if(r.move?.cheat)return 'blunder'
- if(!doneReview(p)||!doneReview(r))return null
- if(p.legal.length===1)return 'forced'
- 
- let best=p.ev[0],played=uci(r.move),top=best?.u===played
- if(!best)return r.open?'book':null
- let after=-(r.ev[0]?.v||0),before=best.v,diff=top?0:Math.max(0,before-after)
- if(before>9900&&after>9900)diff=Math.max(0,diff-1)*15
- let drop=1/(1+Math.exp(-before/235))-1/(1+Math.exp(-after/235))
- const risk=sacrifice(p,r)||indirectOffer(p,r)
- // A sacrifice can keep a decisive win even when it is not the engine's first line.
- const winning=before>=400&&before<=9900&&after>=440&&drop<.115
- const forcedMate=after>9900&&(before<=9900||after>=before-2)
- if(risk&&after>=-60&&(top||diff<=28||winning||forcedMate))return 'brilliant'
- if(r.open)return 'book'
- if(!top&&before>9900&&after<=9900&&after>=-9900)return 'missedwin'
- if(after< -9900&&before> -9900&&!top)return 'blunder'
- if(!top&&before>250&&after<65&&after>-100)return 'missedwin';if(!top&&before>95&&after<45&&after>-120&&p.ev[1]&&p.ev[1].v<75)return 'miss';if(!top&&drop>=.20)return 'blunder'
- if(!top&&drop>=.10)return 'mistake'
- if(!top&&trickyTest(p,r,diff,drop))return 'tricky'
- if(!top&&drop>=.05)return 'inaccuracy'
- 
- if(top&&p.ev.length>1&&before-p.ev[1].v>=135&&before>-150&&p.ev[1].v<180)return 'great'
- if(top||diff<=8)return 'best'
- return drop<.02?'excellent':'good'
+// The engine supplies centipawns, not category labels. Keep all comparisons on the mover's side.
+const classRules={
+ best:{max:0,text:'Первый выбор движка или равноценное продолжение.'},
+ excellent:{max:.02,text:'Потеря меньше 2 процентных пунктов.'},
+ good:{max:.05,text:'Потеря от 2 до 5 процентных пунктов.'},
+ inaccuracy:{max:.10,text:'Потеря от 5 до 10 процентных пунктов.'},
+ mistake:{max:.20,text:'Потеря от 10 до 20 процентных пунктов.'},
+ blunder:{max:1,text:'Потеря от 20 процентных пунктов или допущен форсированный мат.'},
+ miss:{text:'Соперник только что дал шанс. Ответ не использовал эту возможность.'},
+ missedwin:{text:'Упущен форсированный мат или растрачена уже выигранная позиция.'},
+ brilliant:{text:'Сильная жертва. Движок проверил, чем грозит её принятие.'},
+ great:{text:'Критический ход. Остальные продолжения существенно хуже.'},
+ tricky:{text:'Жертва, вилка или угроза мата, которой нет в главном варианте.'},
+ forced:{text:'В позиции был только один легальный ход.'},
+ book:{text:'Ход входит в известную дебютную линию.'}
 }
+const epOf=v=>v>9900?1:v< -9900?0:1/(1+Math.exp(-v/235))
+const baseBands=['best','excellent','good','inaccuracy','mistake','blunder']
+function offerChecks(p,r){
+ const m=r.move,b=r.s.b,got=m.ep!=null?1:val(p.s.b[m.j]),list=[]
+ if(r.end||m.cheat||m.prom||r.s.wipe)return list
+ for(const a of r.legal){
+  if(!a.capture||a.ep!=null)continue
+  const cost=val(b[a.j])-got
+  if(val(b[a.j])<3||cost<=0)continue
+  if(a.j!==m.j&&(p.s.b[a.j]!==b[a.j]||attackers(p.s.b,a.j,r.s.turn)))continue
+  const s=apply(r.s,a),reply=record(s)
+  if(cost<=val(b[a.i])&&reply.legal.some(z=>z.j===a.j))continue
+  const u=uci(a),known=r.ev.find(x=>x.u===u)
+  reply.path=(r.path?r.path+' ':'')+u
+  reply.testFor=r
+  list.push({u,square:a.j,reply,known})
+ }
+ return list
+}
+function verifyGift(p,r){
+ if(!r.offerTest||r.offerTest.ev!==r.ev){
+  r.offerTest={ev:r.ev,items:offerChecks(p,r)}
+ }
+ const test=r.offerTest
+ if(!test.items.length)return false
+ let worst=null
+ for(const x of test.items){
+  const child=x.reply,stalemate=child.end==='Пат'
+  if(!child.end&&!x.known&&!doneReview(child))return null
+  const value=child.mate?-9999:child.end?0:x.known?-x.known.v:child.ev[0].v
+  const continuation=x.known?.pv?.slice(1)||child.ev?.[0]?.pv||[]
+  if(!worst||value<worst.value)worst={value,u:x.u,square:x.square,stalemate,continuation}
+  if(!stalemate&&value<70){test.result=false;test.line=worst;return false}
+ }
+ test.line=worst;test.result=true
+ r.offerSq=worst.square;r.offered=r.offerSq!==r.move.j
+ return true
+}
+function grade(p,r){
+ if(r.goal||r.mate)return 'best'
+ if(r.move?.cheat)return 'blunder'
+ if(!doneReview(p)||!doneReview(r))return null
+ const first=p.ev?.[0],prev=parents.get(p)
+ if(!first||!r.move)return null
+ const key=uci(r.move),top=first.u===key,second=p.ev[1],before=first.v
+ const after=-(r.ev?.[0]?.v||0),terminal=r.end&&!r.resigned
+ // A newly available tactic can only be distinguished from an old advantage with a third position.
+ if(!r.probe&&!top&&!r.open&&p.legal.length>1&&prev&&!doneReview(prev))return null
+ const older=prev?.ev?.[0],beforeOther=older?-older.v:null
+ const sameSearch=p.ev.find(x=>x.u===key)
+ const mateLost=before>9900&&after<=9900&&!top
+ const mated=after< -9900&&before>=-9900&&!top
+ const equalMate=before>9900&&after>9900
+ const loss=top||equalMate?0:Math.max(0,before-after)
+ const drop=top?0:Math.max(0,epOf(before)-epOf(after))
+ const detail=r.verdict={before,after,drop,best:first.u,depth:first.d,prior:beforeOther,reason:''}
+ function mark(k,why){detail.reason=why||classRules[k]?.text;detail.kind=k;return k}
+ if(p.legal.length===1)return mark('forced')
+ const sound=after>=-20&&(top||loss<=32&&drop<=.035||equalMate||after>=400&&drop<.022)
+ const otherWins=second&&second.v>=350
+ if(sound&&!terminal&&!otherWins&&!r.s.wipe&&sfReview(r)){
+  if(r.probe){
+   if(sacrifice(p,r)&&after>=70)return mark('brilliant')
+  }else{
+   const proof=verifyGift(p,r)
+   if(proof===null)return null
+   if(proof){
+    const t=r.offerTest.line
+    if(!t.stalemate||before<75)return mark('brilliant',t.stalemate?'Принятие жертвы сразу приводит к пату.':'Взятие оставляет преимущество стороне, которая жертвует.')
+   }
+  }
+ }
+ if(r.open)return mark('book',r.bookName||r.open.name)
+ const best=find(p.legal,first.u)
+ const missedTactic=!!(best?.capture||best?.prom||best&&inCheck(apply(p.s,best).b,r.s.turn))
+ const opening=beforeOther!==null&&beforeOther<80&&before>=10&&before-beforeOther>=26&&missedTactic&&second&&before-second.v>=18
+ const opportunity=beforeOther!==null&&before>=95&&(before-beforeOther>=60||beforeOther<=0&&before-beforeOther>=45)
+ const punished=beforeOther!==null&&beforeOther>=250&&before>=300&&before-beforeOther>=65&&missedTactic
+ const fellBack=after<140&&after>=-155&&drop>=.09
+ if(!top&&fellBack&&(opportunity||opening||punished)&&!mated&&!mateLost){
+  return mark('miss','После '+p.san+' можно было сыграть '+pv(p.s,[first.u])+'. Ход '+r.san+' упускает этот шанс.')
+ }
+ if(mateLost&&after<160&&!mated)return mark('missedwin','Был форсированный мат. После этого хода движок больше его не видит.')
+ if(mated)return mark('blunder','Теперь соперник форсирует мат.')
+ if(!top&&before>=300&&after<90&&after>=-120&&beforeOther!==null&&beforeOther>=225)return mark('missedwin','Выигрыш держался несколько ходов. Теперь преимущества почти не осталось.')
+ if(top&&second&&!terminal&&before>=-145&&second.v<180&&before-second.v>=135&&epOf(before)-epOf(second.v)>=.13)return mark('great')
+ if(!top&&trickyTest(p,r,loss,drop))return mark('tricky')
+ if(top||drop===0||sameSearch?.v===before&&loss<=10)return mark('best')
+ return mark(baseBands.slice(1).find(k=>drop<classRules[k].max)||'blunder')
+}
+function scoreTargets(line,normal){
+ const result=[]
+ for(const item of new Set([line[at],line[at-1],line[at-2],...line])){
+  if(!item)continue
+  if(!doneReview(item)){result.push(item);continue}
+  const test=item.offerTest
+  if(test&&test.ev===item.ev&&test.result===undefined)
+   for(const t of test.items)if(!t.known&&!doneReview(t.reply))result.push(t.reply)
+ }
+ return [...new Set([...result,...normal])]
+}
+
 // Special move marks. r.grade keeps the engine's grade; these only refine what is displayed.
 const line=(d,w=11)=>'<path d="'+d+'" fill="none" stroke="white" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'
 // key: [title, color, motion, icon, coach text, how to get it, demo]
@@ -1942,6 +2048,37 @@ function engineWorker(){
  w.url=url
  return w
 }
+function detailButton(){
+ if(!reviewing()||demo||quest||arena&&!branch||!at||tab==='fx')return
+ const r=cur(),p=seq()[at-1],kind=label(r),v=r.verdict,host=$('note').querySelector('.status')
+ if(!p||!kind||!host||r.resigned||r.recordedGrade||!r.grade||r.move?.cheat)return
+ const btn=document.createElement('button')
+ btn.id='gradeWhy';btn.textContent='Почему?';btn.title='Свойства хода'
+ host.firstElementChild.after(btn)
+ btn.onclick=()=>{
+  stopAuto()
+  const t=r.offerTest?.line,why=classRules[kind]?.text||extraMarks[kind]?.[4]||''
+  const engine=sfReview(p)?'Stockfish 19 Lite':'Asufant'
+  const head='<div class="exHead">'+badge(kind)+'<b>'+r.san+' · '+types[kind][0]+'</b></div>'
+  let body='<p>'+(r.mate?'Шах и мат. У короля нет защиты.':r.goal?'Цель режима достигнута.':v?.kind===kind?v.reason:why)+'</p>'
+  const row=(title,value)=>'<div class="exRow"><span>'+title+'</span><b>'+value+'</b></div>'
+  if(v&&!r.mate&&!r.goal){
+   if(kind==='brilliant'&&t){
+    const l=pv(r.s,[t.u,...t.continuation.slice(0,4)])
+    body+='<div class="exVar"><small>Если принять жертву</small><b>'+l+'</b><span>'+(t.stalemate?'Пат':score(t.value))+'</span></div>'
+   }
+   if(kind==='miss'&&v.prior!=null)body+=row('До ответа соперника',score(v.prior))
+   body+=row('До и после хода',score(v.before)+' → '+score(v.after))
+   body+=row('Потеря ожидаемых очков',v.drop.toFixed(3).replace('.',','))
+   if(v.kind!==kind)body+=row('Основная оценка',types[v.kind]?.[0]||'—')
+   if(p.ev?.[0]?.pv)body+='<div class="exVar"><small>Лучшее продолжение</small><b>'+pv(p.s,p.ev[0].pv)+'</b></div>'
+   if(r.ev?.[0]?.pv&&v.best!==uci(r.move))body+='<div class="exVar"><small>Ответ на '+r.san+'</small><b>'+pv(r.s,r.ev[0].pv)+'</b></div>'
+   body+='<small>Оценки со стороны '+(p.s.turn==='w'?'белых':'чёрных')+'. '+engine+(v.depth?' · глубина '+v.depth:'')+'. Метку выбирает Asufant.</small>'
+  }
+  modal('Свойства хода','<div id="gradeCard" style="--label:'+types[kind][1]+'">'+head+body+'</div>')
+ }
+}
+
 function tableLive(){return !!duo&&!netMatch&&!branch&&!demo&&!arena&&!quest}
 function tableBadge(r){
  const k=label(r)
@@ -2076,7 +2213,7 @@ function targets(){
  if(quest)return []
  if(demo||arena&&!branch)return []
  const line=seq()
- return [...new Set([line[at],line[at-1],line[at+1],...line])].filter(r=>r&&!doneReview(r))
+ return scoreTargets(line,[])
 }
 function pump(){
  if(!ready||!fastReady||failure)return
@@ -2087,7 +2224,7 @@ function pump(){
  }
  if(task){
   const wanted=next.includes(task.r)
-  const priority=task.r===cur()||task.r===line[at-1]
+  const priority=task.r===cur()||task.r===line[at-1]||task.r===next[0]
   if(!task.aborted&&(!wanted||task.depth!==depthTarget()||(!priority&&(!doneReview(cur())||at&&!doneReview(line[at-1]))))){
    task.aborted=true;send('stop')
   }
@@ -2098,6 +2235,7 @@ function pump(){
  jobDepth=0;
 if(!sfReview(r)){arcSearch(r,false);progress();return}
 task={r,depth:depthTarget(),byDepth:{}}
+ send('setoption name Clear Hash value true')
  send(reviewCmd(r))
  send('go depth '+task.depth)
  engineTimer=setTimeout(failed,120000)
@@ -2108,6 +2246,7 @@ function progress(){
  if(!badge||failure||demo)return
  if(!sfReview(cur()))return arcProgress(badge)
  if(tableLive()&&!task){badge.textContent='Глубина '+depthTarget();return}
+ if(task?.r.testFor===cur()){badge.textContent='Проверяю жертву';return}
  if(!reviewing()){badge.textContent='Разбор после партии';return}
  const line=seq(),missing=line.filter(r=>!doneReview(r)).length
  const current=cur()
@@ -3179,7 +3318,7 @@ function panel(){
  $('first').disabled=$('prev').disabled=!at
  $('next').disabled=$('last').disabled=at===list.length-1
  $('undo').disabled=list.length<=1||(!branch&&!duo&&list[0].s.turn!==me&&list.length===2)
- $('save').disabled=list.length<=1;ink();arenaHud();rvBar();if(tableLive())tablePanel()
+ $('save').disabled=list.length<=1;ink();arenaHud();rvBar();if(tableLive())tablePanel();detailButton()
 }
 
 function jump(i,anim=true){
@@ -3701,6 +3840,7 @@ function coachText(r,k,prev){
  const next=reply?pv(r.s,[reply.u]):''
  if(['mistake','blunder','miss','missedwin','inaccuracy'].includes(k)){
   if(reply?.v===9999)return 'Теперь '+next+' ставит мат.'+(alt?' Лучше было '+alt+'.':'')
+  if(k==='miss'&&r.verdict?.kind===k)return r.verdict.reason
   if(k==='missedwin'&&best?.v>9900)return 'Был форсированный мат. Первый ход — '+alt+'.'
   if(k==='missedwin')return 'Победа была близко.'+(alt?' Точнее '+alt+'.':'');if(next&&reply.u.match(/[a-z]\d+/g)[1]===target)return 'Соперник может взять на '+target+' ходом '+next+'.'
   return (k==='inaccuracy'?'Есть точнее.':k==='miss'?'Упущен шанс.':k==='blunder'?'Резко хуже.':'Позиция стала хуже.')+(alt?' Сильнее было '+alt+'.':'')
@@ -3925,7 +4065,7 @@ const how={
  book:'Повтори известную дебютную линию. Попробуй 1.e4 e5 2.Nf3.',
  inaccuracy:'Немного ухудши позицию, например потрать лишний темп.',
  mistake:'Допусти заметную потерю шансов. Например, оставь важную пешку без защиты.',
- miss:'Упусти тактическую возможность улучшить позицию.',missedwin:'Вместо Qf3 белые могли поставить мат ходом Qxf7#. Плюс превращается в минус.',
+ miss:'Не воспользуйся шансом, который соперник дал последним ходом.',missedwin:'Выпусти уже выигранную позицию или упусти форсированный мат.',
  blunder:'Позволь сопернику поставить мат или выиграть много материала. Попробуй 1.f3 e5 2.g4.',
  forced:'Найди единственный разрешённый правилами ход.',
  check:'Атакуй короля соперника. Он должен сразу устранить угрозу.',
@@ -5294,6 +5434,7 @@ function rvPhrase(r,k,prev){
   const who=names[prev?.s.b[r.move.i]?.toLowerCase()]
   const reply=r.ev?.[0]
   if(reply?.v< -9900)return 'Ого! После жертвы на '+dest+' мат уже не остановить!'
+  if(r.offerTest?.line?.stalemate)return 'Принять жертву — значит допустить пат.'
   if(r.offered&&r.offerSq!=null)return (names[r.s.b[r.offerSq].toLowerCase()]||'Фигуру')+' под удар! Что будет, если соперник возьмёт на '+sq(r.offerSq)+'?'
   if(who)return who+' под удар?! Вот это расчёт! Проверь, что будет после взятия на '+dest+'.'
   return 'Ничего себе! Как ответить на '+r.san+'?'
