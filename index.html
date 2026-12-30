@@ -1132,7 +1132,24 @@ body.ronin #shell header nav{background:transparent!important}
 .ronin #dialog #options .sections{background:var(--bank);box-shadow:0 -16px 0 var(--panel),0 6px 0 var(--panel)}
 .ronin #dialog #options .prefDone{box-shadow:0 16px 0 var(--panel)}
 </style>
-</head>
+<style>#tableStrip:not([hidden]){display:flex;align-items:center;gap:8px;font-size:13px;border-bottom:1px solid var(--edge);padding:3px 0 7px;flex:none}
+#tableStrip>span{font-size:12px;opacity:.76;margin-right:auto}
+#tableStrip button{height:31px;gap:6px;border-radius:8px;background:#ffffff10;padding:3px 8px}
+#tableStrip #findGem{color:#74e9d8;background:#22b69e25}
+#tableStrip #findGem:disabled{opacity:.68}
+#tableStrip #tableReturn{color:var(--sun,var(--gold))}
+#tableStrip .badge,.tableLive #history .ratedMove .badge{height:20px;width:20px;display:inline-flex}
+.ratedMove,.tableWait{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:20px}
+.tableWait{color:#bab4c6;font-weight:700;letter-spacing:1px}
+.tableLive #shell #history .row button{min-height:33px;font-size:14px;gap:6px;padding-left:4px}
+.tableLive #history [data-grade=brilliant]{filter:drop-shadow(0 0 4px #25c6ae65)}
+.tableLive #shell #history{min-height:104px}
+.tableLive #shell #log{gap:7px;overflow-y:auto}
+.tableLive #shell #graph{height:clamp(34px,6svh,64px);flex:none}
+@media(max-width:880px){.tableLive #shell #log{max-height:none;overflow:visible}.tableLive #shell #history{min-height:118px;max-height:200px}.tableLive #shell #graph{display:none}.tableLive #shell #tableStrip{gap:5px}.tableLive #shell #history .row button{min-height:37px}}
+@media(max-height:720px) and (min-width:881px){.tableLive #shell #graph{display:none}}
+
+</style></head>
 <body>
 <div id="dawnLand" aria-hidden="true"></div>
 <div id="shell">
@@ -1158,7 +1175,7 @@ body.ronin #shell header nav{background:transparent!important}
 <div id="reviewTools" hidden></div>
 <div id="note"></div>
 <section id="netHome" hidden></section>
-<div id="lines" hidden></div><div id="history"></div>
+<div id="lines" hidden></div><div id="tableStrip" hidden></div><div id="history"></div>
 <div id="graph"></div><div class="transport"><button id="first" data-icon="first" title="В начало"></button><button id="prev" data-icon="prev" title="Назад"></button><button id="auto" title="Автовоспроизведение" data-icon="play"></button><button id="next" data-icon="next" title="Вперёд"></button><button id="last" data-icon="last" title="К последнему ходу"></button></div>
 <div class="actions"><button id="undo" data-icon="undo">Отменить</button><button id="save" data-icon="download">PGN</button></div>
 </section>
@@ -1716,17 +1733,18 @@ function grade(p,r){
  if(r.goal||r.mate)return 'best';if(r.move?.cheat)return 'blunder'
  if(!doneReview(p)||!doneReview(r))return null
  if(p.legal.length===1)return 'forced'
- if(r.open)return 'book'
+ 
  let best=p.ev[0],played=uci(r.move),top=best?.u===played
- if(!best)return null
+ if(!best)return r.open?'book':null
  let after=-(r.ev[0]?.v||0),before=best.v,diff=top?0:Math.max(0,before-after)
  if(before>9900&&after>9900)diff=Math.max(0,diff-1)*15
  let drop=1/(1+Math.exp(-before/235))-1/(1+Math.exp(-after/235))
- const risk=sacrifice(p,r)
+ const risk=sacrifice(p,r)||indirectOffer(p,r)
  // A sacrifice can keep a decisive win even when it is not the engine's first line.
  const winning=before>=400&&before<=9900&&after>=440&&drop<.115
  const forcedMate=after>9900&&(before<=9900||after>=before-2)
  if(risk&&after>=-60&&(top||diff<=28||winning||forcedMate))return 'brilliant'
+ if(r.open)return 'book'
  if(!top&&before>9900&&after<=9900&&after>=-9900)return 'missedwin'
  if(after< -9900&&before> -9900&&!top)return 'blunder'
  if(!top&&before>250&&after<65&&after>-100)return 'missedwin';if(!top&&before>95&&after<45&&after>-120&&p.ev[1]&&p.ev[1].v<75)return 'miss';if(!top&&drop>=.20)return 'blunder'
@@ -1866,7 +1884,7 @@ function motif(r,base){
 function label(r){
  if(quest)return r.pzGem?'brilliant':null
  const k=baseLabel(r)
- if(!k||demo||!pref.extra||!branch&&r.manual||r.video&&r.recordedGrade||!branch&&tab!=='analysis'&&pref.troll!=='off')return k
+ if(!k||demo||!pref.extra||!tableLive()&&(!branch&&r.manual||r.video&&r.recordedGrade||!branch&&tab!=='analysis'&&pref.troll!=='off'))return k
  if(r.motifFor!==k){r.motifFor=k;r.motif=motif(r,k)}
  return r.motif||k
 }
@@ -1903,6 +1921,7 @@ function extraMotion(dot,k,run){
 }
 function baseLabel(r){
  if(netMatch&&!branch&&!demo)return null
+ if(tableLive())return r.grade
  if(!demo&&!branch&&arena)return r.arenaGrade||null
  if(!demo&&!branch&&r.manual)return r.manual
  if(!demo&&r.video&&r.recordedGrade)return r.recordedGrade
@@ -1923,7 +1942,42 @@ function engineWorker(){
  w.url=url
  return w
 }
-function reviewing(){return !!arena||!!branch}
+function tableLive(){return !!duo&&!netMatch&&!branch&&!demo&&!arena&&!quest}
+function tableBadge(r){
+ const k=label(r)
+ return k?'<span class="ratedMove" data-grade="'+k+'" title="'+types[k][0]+'">'+badge(k)+'</span>':'<span class="tableWait" title="Ожидает оценки">···</span>'
+}
+function tablePanel(){
+ const el=$('tableStrip'),past=at!==live.length-1,marks=[],last=live.length-1
+ let done=0
+ for(let i=1;i<=last;i++){
+  const k=live[i].grade
+  if(k)done++
+  if(k==='brilliant')marks.push(i)
+ }
+ const html='<b>Ходы</b><span>'+(failure?'Без движка':!last?'Вдвоём':done<last?'Проверено '+done+' / '+last:'Все проверены')+'</span>'+
+ (past?'<button id="tableReturn">К игре '+ic('last')+'</button>':'')+
+ '<button id="findGem" aria-label="Перейти к Brilliant" title="Перейти к Brilliant" '+(!marks.length?'disabled':'')+'>'+badge('brilliant')+marks.length+'</button>'
+ if(el.dataset.view!==html){el.innerHTML=html;el.dataset.view=html}
+ $('findGem').onclick=()=>{stopAuto();jump(marks.find(i=>i>at)||marks[0])}
+ if(past)$('tableReturn').onclick=()=>{stopAuto();jump(last,false)}
+ if(past){$('undo').disabled=true;$('resign').disabled=true}
+}
+// A discovered offer, for example moving a pinned knight and leaving the queen en prise.
+// Only count a new legal capture that wins material after an immediate recapture.
+function indirectOffer(p,r){
+ if(!sfReview(p)||p.s.v||r.end||r.move.cheat)return false
+ if(r.offered!==undefined)return r.offered
+ const m=r.move,b=r.s.b,received=m.ep!=null?1:val(p.s.b[m.j]),foe=r.s.turn
+ return r.offered=r.legal.some(a=>{
+  if(a.j===m.j||b[a.j]==='.'||a.ep!=null||a.promotion)return false
+  const cost=val(b[a.j])-received
+  if(cost<2||p.s.b[a.j]!==b[a.j]||attackers(p.s.b,a.j,foe))return false
+  if(cost>val(b[a.i])||!moves(apply(r.s,a)).some(z=>z.j===a.j)){r.offerSq=a.j;return true}return false
+ })
+}
+
+function reviewing(){return !!arena||!!branch||tableLive()}
 function depthTarget(){return +pref.depth||16}
 // Modes with ordinary pieces and rules: only the starting army or the bot differs, so Stockfish can review them.
 const orthodoxModes=new Set(['odds','castle','sprint','recall','retro'])
@@ -2053,10 +2107,12 @@ function progress(){
  const badge=$('depthStatus')
  if(!badge||failure||demo)return
  if(!sfReview(cur()))return arcProgress(badge)
+ if(tableLive()&&!task){badge.textContent='Глубина '+depthTarget();return}
  if(!reviewing()){badge.textContent='Разбор после партии';return}
  const line=seq(),missing=line.filter(r=>!doneReview(r)).length
  const current=cur()
  if(task&&(task.r===current||task.r===line[at-1])&&!task.aborted)badge.textContent='Расчёт · '+jobDepth+'/'+task.depth
+ else if(tableLive())badge.textContent='Глубина '+depthTarget()
  else if(missing)badge.textContent='Разобрано '+(line.length-missing)+'/'+line.length
  else badge.textContent=current.end?'Разбор готов':'Глубина '+(current.ev?.[0]?.d||depthTarget())
 }
@@ -2509,8 +2565,8 @@ function installEditor(opts){
 
 function newChoice(){
  const card=(id,icon,title,text)=>'<button id="'+id+'"><i>'+icon+'</i><span><b>'+title+'</b>'+text+'</span></button>'
- modal('Во что играем?','<div id="choice">'+card('choose_normal',piece('N'),'Обычная партия','Соперник, режим и условия. Доска 8×8.')+card('choose_scene',piece('U'),'Редактор','Своя расстановка, размер и форма доски.')+(live.length>1&&!arena?card('choose_again',ic('replay'),'Начать заново','Та же игра с первого хода. Текущая партия сотрётся.'):'')+'</div>')
- $('choose_normal').onclick=()=>gameMenu(false,'normal')
+ modal('Во что играем?','<div id="choice">'+card('choose_normal',piece('N'),'Обычная партия','Соперник, режим и условия. Доска 8×8.')+card('choose_duo',ic('list'),'Вдвоём за доской','История ходов и оценки во время игры.')+card('choose_scene',piece('U'),'Редактор','Своя расстановка, размер и форма доски.')+(live.length>1&&!arena?card('choose_again',ic('replay'),'Начать заново','Та же игра с первого хода. Текущая партия сотрётся.'):'')+'</div>')
+ $('choose_duo').onclick=()=>gameMenu(false,'table');$('choose_normal').onclick=()=>gameMenu(false,'normal')
  $('choose_scene').onclick=()=>gameMenu(false,'edit')
  if($('choose_again'))$('choose_again').onclick=()=>{dialog.close();if(netMatch)return netLobby();newGame()}
 }
@@ -2530,9 +2586,9 @@ function gameMenu(startFish=false,want=''){
  (live.length>1?'<small>Новый матч заменит текущую партию.</small>':'')+'</section></div>'+
  '<div class="matchBottom"><button id="modePick"></button><button id="rivalPick"></button><button class="primary" id="startGame">Играть</button></div></div>')
  let who=byId(pref.persona),mode=pref.mode in gameModes&&!(want==='normal'&&pref.mode==='scene')?pref.mode:'classic',page='bot'
- const el=$('elo'),roll=$('anyElo')
+ if(want==='table')mode='classic';const el=$('elo'),roll=$('anyElo')
  el.value=adaptive(who.id)?profileLevel(who):pref.elo;roll.checked=pref.anyElo
- $('opponent').value=duo&&!arena&&!netMatch?'duo':who.id==='engine'?'engine':'bot';$('side').value=me;$('style').value=pref.style;$('opening').value=pref.opening;$('tempo').value=String(pref.pace)
+ $('opponent').value=want==='table'||(want!=='normal'&&duo&&!arena&&!netMatch)?'duo':who.id==='engine'?'engine':'bot';$('side').value=want==='table'?'w':me;$('style').value=pref.style;$('opening').value=pref.opening;$('tempo').value=String(pref.pace)
  $('sfLevel').value=String(pref.sfLevel);$('army').value=pref.army
  for(const p of Object.keys(packs))$('slot'+p).value=pref.loadout[p]
  let editor,inFish=startFish
@@ -2569,7 +2625,7 @@ function gameMenu(startFish=false,want=''){
   $('openingLine').hidden=!o
   if(o)$('openingLine').textContent=o.line.slice(0,8).map((m,i)=>(i%2?'':(1+i/2)+'. ')+m).join(' ')+' …'
   const rating=eng?'Уровень '+$('sfLevel').value:secret?'???':roll.checked?'Случайно':el.value+' Эло'
-  $('banner').innerHTML=local?'<div><b>Два игрока</b>Ходите по очереди на одном устройстве.</div>':'<i>'+portrait(who)+'</i><div><b>'+who.name+' <small>'+rating+'</small></b>'+who.line+'</div>'
+  $('banner').innerHTML=local?'<div><b>Два игрока</b>Сыграйте за оба цвета. Нажмите на ход, чтобы увидеть его оценку. В классике позиции проверяет Stockfish 19 Lite.</div>':'<i>'+portrait(who)+'</i><div><b>'+who.name+' <small>'+rating+'</small></b>'+who.line+'</div>'
   $('ruleCard').innerHTML='<i>'+ruleArt(mode)+'</i><div><b>'+gameModes[mode][0]+'</b>'+gameModes[mode][1]+(mode==='scene'?'<button id="edLink">Редактировать →</button>':mode==='mix'?'<button id="editSlots">Собрать армию →</button>':'')+'</div>'
   if($('edLink'))$('edLink').onclick=()=>show('edit')
   if($('editSlots'))$('editSlots').onclick=()=>{show('setup');$('mixSlots').scrollIntoView({block:'end'})}
@@ -3089,14 +3145,15 @@ function pv(s,p){
  return t.join(' ')
 }
 function panel(){
- document.body.classList.toggle('dawnHome',!branch&&!quest&&!arena&&!demo&&tab==='game');document.body.classList.toggle('dawnMatch',!!at||netPlaying());if(quest){$('netHome').hidden=true;delete $('note').dataset.mood;pzPanel();return}logResult();renderArm();$('resign').disabled=!canResign();
+ document.body.classList.toggle('tableLive',tableLive());$('tableStrip').hidden=!tableLive()||tab!=='game';
+ document.body.classList.toggle('dawnHome',!tableLive()&&!branch&&!quest&&!arena&&!demo&&tab==='game');document.body.classList.toggle('dawnMatch',!!at||netPlaying());if(quest){$('netHome').hidden=true;delete $('note').dataset.mood;pzPanel();return}logResult();renderArm();$('resign').disabled=!canResign();
  document.body.classList.toggle('deferred',!reviewing()&&!demo);
  updateGauge();
  for(let k of ['game','fx'])$(k+'Tab').classList.toggle('active',tab===k||k==='game'&&tab==='analysis')
  $('log').hidden=tab==='fx';$('gallery').hidden=tab!=='fx'
  $('lines').hidden=!branch
  document.querySelectorAll('.tile').forEach(el=>el.classList.toggle('current',el.dataset.k===demo?.kind))
- $('bar').innerHTML=demo?'Пример · '+types[demo.kind][0]+'<button id="leave">К партии '+ic('close')+'</button>':failure?'Движок не запустился<button id="retry">Повторить</button>':branch?cur().recordedGrade?'Метка из записи · оценка Stockfish<button id="back">К партии '+ic('undo')+'</button>':'Разбор · реальные оценки<button id="back">К партии '+ic('undo')+'</button>':pref.troll!=='off'?'Тролль-режим<button id="disableT">Выключить</button>':''
+ $('bar').innerHTML=demo?'Пример · '+types[demo.kind][0]+'<button id="leave">К партии '+ic('close')+'</button>':failure?'Движок не запустился<button id="retry">Повторить</button>':branch?cur().recordedGrade?'Метка из записи · оценка Stockfish<button id="back">К партии '+ic('undo')+'</button>':'Разбор · реальные оценки<button id="back">К партии '+ic('undo')+'</button>':!tableLive()&&pref.troll!=='off'?'Тролль-режим<button id="disableT">Выключить</button>':''
  if($('leave'))$('leave').onclick=leaveDemo
  if($('retry'))$('retry').onclick=boot
  if($('back'))$('back').onclick=()=>switchTab('game')
@@ -3113,7 +3170,7 @@ function panel(){
  for(let i=1-offset;reviewing()&&list.length>1&&i<list.length;i+=2){
  html+='<div class="row"><small>'+((i+1+offset)/2)+'.</small>'
  if(i===0)html+='<span>…</span>'
- for(let j=Math.max(i,1);j<=i+1&&j<list.length;j++)html+='<button class="'+(j===at?'chosen':'')+'" data-ply="'+j+'">'+badge(label(list[j]))+moveText(list[j])+'</button>'
+ for(let j=Math.max(i,1);j<=i+1&&j<list.length;j++)html+='<button class="'+(j===at?'chosen':'')+'" data-ply="'+j+'">'+(tableLive()?tableBadge(list[j]):badge(label(list[j])))+moveText(list[j])+'</button>'
  html+='</div>'
  }
  $('history').innerHTML=html||'<div class="muted empty">'+ic('list')+'Здесь появятся ходы партии</div>'
@@ -3122,11 +3179,11 @@ function panel(){
  $('first').disabled=$('prev').disabled=!at
  $('next').disabled=$('last').disabled=at===list.length-1
  $('undo').disabled=list.length<=1||(!branch&&!duo&&list[0].s.turn!==me&&list.length===2)
- $('save').disabled=list.length<=1;ink();arenaHud();rvBar()
+ $('save').disabled=list.length<=1;ink();arenaHud();rvBar();if(tableLive())tablePanel()
 }
 
 function jump(i,anim=true){
- if(quest||(!branch&&!arena&&!demo&&i!==at))return;if(rvValid()&&!branch&&i!==at)clearTimeout(recap.timer);if(i!==at+1||!anim)resetFx();stopTalk();clearPending(false);
+ if(quest||(!tableLive()&&!branch&&!arena&&!demo&&i!==at))return;if(rvValid()&&!branch&&i!==at)clearTimeout(recap.timer);if(i!==at+1||!anim)resetFx();stopTalk();clearPending(false);
  cancel();
  if(!seq()[i])return
  clearTimeout(botTimer);at=i;selected=-1;marks=[];draw(anim);request(cur());panel();schedule();if(anim&&cur().grade&&branch&&!autoTimer&&!cur().video&&!cur().wally)announceReview(cur())
@@ -3587,7 +3644,7 @@ function commit(m,byDrag=false,automatic=false,remaining=[],carry=-1){
  if(!branch&&!bot&&!automatic)quietTurn=false
  clearPending(false)
  time();let r=make(list,m);r.stampTime=performance.now()
- if(!netMatch&&!branch&&!bot&&armed){r.manual=armed;armed=null}
+ if(!netMatch&&!branch&&!bot&&armed){if(!tableLive())r.manual=armed;armed=null}
  if(r.end&&!branch)armed=null
  if(automatic){r.premove=true;quietTurn=true}
  list.push(r);at++;r.grade=grade(prior,r)
@@ -3633,7 +3690,7 @@ function coachText(r,k,prev){
  if(extraMarks[k]&&!(r.manual&&!branch))return extraMarks[k][4]+(!demo&&types[r.grade]?' Оценка: '+types[r.grade][0]+'.':'')
  if(k==='tricky')return 'Тактическая ловушка. Проверь угрозы и возможные жертвы перед ответом.'
  if(!branch&&r.manual)return 'Метка для этого хода выбрана вручную.'
- if(!branch&&pref.troll!=='off')return k==='brilliant'?'Гениально! Так и было задумано.':'Кажется, у нас новый рекорд по зевкам.'
+ if(!tableLive()&&!branch&&pref.troll!=='off')return k==='brilliant'?'Гениально! Так и было задумано.':'Кажется, у нас новый рекорд по зевкам.'
  if(r.video&&at===34)return 'Ход белых. Как предложить ладью в жертву коню d7?'
  if(r.video&&at===37)return 'Конь идёт на d5, а ладья на f6 всё ещё под ударом.'
  if(r.video&&at===35)return 'Ладья под боем на f6. Проверь, что будет после …Nxf6.'
@@ -3710,7 +3767,7 @@ function bindings(){
   $(id).onclick=()=>{learning=learning===id?null:id;bindings()}
  }
 }
-function arm(k){if(netMatch)return;
+function arm(k){if(netMatch||tableLive())return;
  if(quest)return
  if(arena&&!branch)return
  if(!k){armed=null;renderArm();return}
@@ -5229,7 +5286,7 @@ function rvReact(r,k,quiet){
  note.dataset.mood=mark
 }
 function rvPhrase(r,k,prev){
- const manual=!branch&&(r.manual||pref.troll!=='off')
+ const manual=!branch&&!tableLive()&&(r.manual||pref.troll!=='off')
  const dest=sq(r.move.j)
  if(k==='brilliant'){
   if(manual)return ['Вот это поворот!','Ого, '+r.san+'!!','Ничего себе!'][at%3]+' '+(r.manual?'Твоя метка Brilliant.':'Включён тролль-режим.')
@@ -5237,6 +5294,7 @@ function rvPhrase(r,k,prev){
   const who=names[prev?.s.b[r.move.i]?.toLowerCase()]
   const reply=r.ev?.[0]
   if(reply?.v< -9900)return 'Ого! После жертвы на '+dest+' мат уже не остановить!'
+  if(r.offered&&r.offerSq!=null)return (names[r.s.b[r.offerSq].toLowerCase()]||'Фигуру')+' под удар! Что будет, если соперник возьмёт на '+sq(r.offerSq)+'?'
   if(who)return who+' под удар?! Вот это расчёт! Проверь, что будет после взятия на '+dest+'.'
   return 'Ничего себе! Как ответить на '+r.san+'?'
  }
@@ -5536,7 +5594,7 @@ function netEdit(){
 }
 function netHome(){
  const menu=$('netHome')
- menu.hidden=!!(branch||arena||demo||quest||tab!=='game')
+ menu.hidden=!!(tableLive()||branch||arena||demo||quest||tab!=='game')
  if(menu.hidden)return
  if(netPlaying()){
   menu.innerHTML='<div class="netDuel">'+coin(myCard.icon)+netSvg('duel')+coin(netMatch.card.icon)+'</div><b>Онлайн · Классика</b><small>Без ограничения времени</small><small>Премувы · '+(pref.premove?'включены':'выключены')+'</small><button id="netLeave">Покинуть матч</button>'
